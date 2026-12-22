@@ -1,0 +1,46 @@
+name: Report a canvas
+description: Tell the moderators about a canvas in the feed that breaks the content policy.
+title: "Report: "
+labels: ["report"]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Reports are public and are read by a person. A report never removes anything by itself.
+        Please read the [content policy](../blob/main/POLICY.md) first.
+
+        The feed can only stop listing a canvas. The site itself is hosted by GitHub in the
+        artist's account: illegal content must also be
+        [reported to GitHub](https://docs.github.com/en/communities/maintaining-your-safety-on-github/reporting-abuse-or-spam).
+        **Do not paste or attach illegal material here.**
+  - type: input
+    id: canvas
+    attributes:
+      label: Canvas
+      description: The account and site name, as in account/site-name.
+      placeholder: account/site-name
+    validations:
+      required: true
+  - type: dropdown
+    id: kind
+    attributes:
+      label: What is wrong
+      options:
+        - Pornographic content
+        - Nudity without the mature label
+        - Sexual content involving minors
+        - Copyright or trademark infringement
+        - Harassment or threats
+        - Fraud, impersonation or deception
+        - Malware or a harmful link
+        - Not an Inkternity canvas, or spam
+        - Something else
+    validations:
+      required: true
+  - type: textarea
+    id: reason
+    attributes:
+      label: Reason
+      description: What you saw and where in the canvas. For copyright, say what the original work is and that you are its owner or act for them.
+    validations:
+      required: true

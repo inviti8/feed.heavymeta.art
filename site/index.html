@@ -1,0 +1,36 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; img-src 'self' https://avatars.githubusercontent.com; style-src 'self'; script-src 'self'; base-uri 'none'; form-action 'none'">
+<meta name="referrer" content="no-referrer">
+<meta name="robots" content="noai, noimageai">
+<title>Inkternity feed</title>
+<meta name="description" content="Canvases made with Inkternity and published by their artists on their own sites.">
+<link rel="alternate" type="application/atom+xml" title="Inkternity feed" href="feed.xml">
+<link rel="stylesheet" href="style.css">
+<script src="feed.js"></script>
+</head>
+<body data-page-size="{{page_size}}">
+<header class="top">
+  <h1>Inkternity feed</h1>
+  <p>Canvases drawn in <a href="https://github.com/inviti8/infinipaint" rel="noopener">Inkternity</a>, a comic-canvas app from the Heavymeta Collective. Every canvas here lives on its artist's own site; this page only points to it.</p>
+  <p class="how"><strong>List yours:</strong> in Inkternity choose File &gt; Export &gt; Export for Web, tick "List in the Inkternity feed" and publish to GitHub. It appears here within about an hour. Untick and publish again to leave.</p>
+</header>
+<main>
+<div class="grid">
+{{cards}}
+</div>
+{{more}}
+</main>
+<footer>
+  <a href="{{policy_url}}" rel="noopener">Content policy</a>
+  <a href="{{report_url}}" rel="noopener">Report a canvas</a>
+  <a href="feed.xml">Atom</a>
+  <a href="feed.json">JSON</a>
+  <a href="https://heavymeta.art" rel="noopener">Heavymeta</a>
+  <span>Updated <time datetime="{{generated}}">{{generated}}</time></span>
+</footer>
+</body>
+</html>

@@ -1,0 +1,2 @@
+# Canvases a moderator has marked mature (blurred cover and a label), whatever
+# the artist's own flag says. One per line: account/site-name  # reason

@@ -1,0 +1,70 @@
+name: Moderate
+
+on:
+  workflow_dispatch:
+    inputs:
+      action:
+        description: What to do
+        required: true
+        type: choice
+        options:
+          - block-repo
+          - block-account
+          - unblock-repo
+          - unblock-account
+          - mark-mature
+          - unmark-mature
+          - approve-account
+          - unapprove-account
+      target:
+        description: "account/site-name for a canvas; an account name (or id:<number>) for an account"
+        required: true
+        type: string
+      reason:
+        description: Reason (written into the list and the commit message)
+        required: true
+        type: string
+
+permissions:
+  contents: write
+  actions: write   # to start the rebuild; a push made by a workflow does not start one
+
+concurrency:
+  group: moderate
+  cancel-in-progress: false
+
+jobs:
+  moderate:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    env:
+      # Inputs reach the shell only as environment variables, never as script text.
+      ACTION: ${{ inputs.action }}
+      TARGET: ${{ inputs.target }}
+      REASON: ${{ inputs.reason }}
+      GITHUB_TOKEN: ${{ github.token }}
+      GH_TOKEN: ${{ github.token }}
+    steps:
+      - uses: actions/checkout@v7
+
+      - uses: actions/setup-python@v7
+        with:
+          python-version: "3.13"
+
+      - name: Edit the list
+        run: python builder/moderate.py "$ACTION" "$TARGET" --reason "$REASON" --actor "$GITHUB_ACTOR" | tee -a "$GITHUB_STEP_SUMMARY"
+
+      - name: Commit
+        run: |
+          if [ -z "$(git status --porcelain moderation)" ]; then
+            echo "Nothing changed."
+            exit 0
+          fi
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add moderation
+          git commit -m "moderation: $ACTION $TARGET" -m "Reason: $REASON" -m "By: $GITHUB_ACTOR"
+          git push || (git pull --rebase && git push)
+
+      - name: Rebuild the feed
+        run: gh workflow run build-feed.yml --ref main

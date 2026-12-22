@@ -1,6 +1,7 @@
 # Inkternity feed: design
 
-Status: proposed, 2026-12-21. Nothing here is built yet.
+Status: step 1 of the build order (this repository) is built, 2026-12-21; see section 13.
+The app changes (section 3.1) and the domain are not done yet.
 
 ## 1. What this is
 
@@ -266,14 +267,59 @@ validate step.
 4. **Domain:** `CNAME` and the DNS record for `feed.heavymeta.art`.
 5. Later, when needed: hold, mature list tooling, the gate.
 
-## 12. Open questions
+## 12. Decisions on the former open questions
 
-1. **Content policy.** What is not allowed? `POLICY.md` needs the owner's
-   words; moderation needs it to point at.
-2. **Mature content.** Allowed behind a blur as in 6.5, or not listed at all?
-3. **Moderators.** Who gets write access to this repository?
-4. **Cover default.** First waypoint as proposed, or always ask the artist to
-   pick?
-5. **Description.** Add a description field to the export dialog, or leave the
-   cards with title and artist only?
-6. **DNS.** Who adds the record for `feed.heavymeta.art`, and when?
+Settled by the owner on 2026-12-21.
+
+1. **Content policy.** The same as the Heavymeta Collective's own: Bylaws
+   section 10.5 "Content Standards" and the Acceptable Use section of the Terms
+   of Service. In the owner's words: "allow the same art content allowed in an
+   art museum, no porn. Classical nudity is ok, as long as the focus is not on
+   genitalia specifically." `POLICY.md` restates it and says what applies to
+   listers who are not members.
+2. **Mature content.** Pornography is never listed; it is blocked, not marked
+   mature. Artistic nudity is allowed and, as section 10.5(f) of the Bylaws
+   requires for public pages, is shown behind a blur the visitor chooses to
+   remove (6.5).
+3. **Moderators.** The owner only, to start.
+4. **Cover default.** The first waypoint, with a way for the artist to choose
+   another (an Inkternity matter; the contract in 3.3 is unchanged).
+5. **Description.** Yes: the export dialog gets a description field.
+6. **DNS.** The owner adds the record for `feed.heavymeta.art`.
+
+## 13. As built (step 1 of the build order)
+
+Built 2026-12-21: the builder, both workflows, the lists, the kill switch, the
+hold, the report form, the page, `POLICY.md`. Where the build differs from the
+sections above:
+
+- **`moderate.yml` needs `actions: write`** as well as `contents: write`. A push
+  made by a workflow's own token does not start other workflows, so the
+  moderation workflow starts `build-feed.yml` itself instead of relying on the
+  push (6.2).
+- **`build-feed.yml` also runs on pushes to `builder/`**, and runs the unit
+  tests before it builds, so a broken builder does not deploy.
+- **Validation reads the repository's root tree** at one pinned commit (the git
+  trees API) for file sizes and for `scene.json`, then fetches `feed.json` and
+  the cover at that same commit. `version` must be `1`.
+- **The cover name** must be a plain file name at the site root. JPEG, PNG and
+  WebP decode; anything else gets the placeholder.
+- **A cover cache** (`actions/cache`, keyed by repository id and commit) keeps
+  re-encoded covers between runs, since they are not committed. An unchanged
+  canvas costs one API call per run.
+- **The hold is already built** (6.4): `approved-accounts.txt` and the
+  `approve-account` / `unapprove-account` actions exist; it is switched off.
+- **`data/index.json` is committed whenever a record changes**, which includes a
+  listed canvas getting a new commit, not only when the set changes. That is
+  what makes "content changed after listing" visible in git history.
+- **A paused build leaves `data/index.json` alone**, so first-listed dates
+  survive a pause.
+- **If GitHub cannot be read** (rate limit, incomplete search), the build fails
+  and the deployed site stays as it was, instead of deploying a partial list.
+- **Cards are dated and ordered by first listing**, the feed's own clock.
+  `published` from the artist is passed through in the public `feed.json` only.
+- **The custom domain** is set in the repository's Pages settings; with
+  deployment from a workflow the `CNAME` file alone does not set it.
+
+Not yet done: a test against hand-made repositories carrying the topic (needs
+the repository pushed and Pages switched on), steps 2 to 4 of the build order.

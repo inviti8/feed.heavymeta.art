@@ -1,0 +1,3 @@
+# Flat "key: true" or "key: false" lines only. See docs/DESIGN.md section 6.4.
+paused: false            # true: the feed shows a "back soon" page and lists nothing
+hold_new_accounts: false # true: only accounts in approved-accounts.txt are listed

@@ -1,0 +1,2 @@
+# Only used while hold_new_accounts is true in config.yml: the accounts that are listed.
+# One per line: numeric account id  # name - note

@@ -1,0 +1,2 @@
+# Accounts whose canvases are never listed. One per line: numeric account id  # name - reason
+# The id, not the name, so a block survives a rename. The "Moderate" workflow looks it up.

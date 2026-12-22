@@ -1,0 +1,77 @@
+name: Build feed
+
+on:
+  schedule:
+    - cron: "17 * * * *"
+  push:
+    branches: [main]
+    paths:
+      - "moderation/**"
+      - "site/**"
+      - "builder/**"
+      - ".github/workflows/build-feed.yml"
+  workflow_dispatch:
+
+permissions:
+  contents: write   # data/index.json
+  pages: write
+  id-token: write
+
+# One build at a time. A queued run is never cancelled: it may be a moderation removal.
+concurrency:
+  group: build-feed
+  cancel-in-progress: false
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    environment:
+      name: github-pages
+      url: ${{ steps.deploy.outputs.page_url }}
+    steps:
+      - uses: actions/checkout@v7
+
+      - uses: actions/setup-python@v7
+        with:
+          python-version: "3.13"
+          cache: pip
+          cache-dependency-path: builder/requirements.txt
+
+      - run: pip install -r builder/requirements.txt
+
+      - name: Test
+        run: python -m unittest discover -s builder/tests -v
+
+      # Re-encoded covers of unchanged canvases, so they are not downloaded every hour.
+      - uses: actions/cache@v6
+        with:
+          path: .cache/covers
+          key: covers-${{ github.run_id }}
+          restore-keys: covers-
+
+      - name: Build
+        env:
+          GITHUB_TOKEN: ${{ github.token }}
+        run: python builder/build.py --out _site
+
+      - uses: actions/configure-pages@v6
+
+      - uses: actions/upload-pages-artifact@v5
+        with:
+          path: _site
+
+      - id: deploy
+        uses: actions/deploy-pages@v5
+
+      - name: Record
+        run: |
+          if [ -z "$(git status --porcelain data/index.json)" ]; then
+            echo "data/index.json is unchanged."
+            exit 0
+          fi
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add data/index.json
+          git commit -m "data: listed canvases changed"
+          git push || (git pull --rebase && git push)

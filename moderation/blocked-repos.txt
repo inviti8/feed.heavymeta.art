@@ -1,0 +1,2 @@
+# Canvases that are never listed. One per line: account/site-name  # reason
+# Edit with the "Moderate" workflow, or by hand (a push to this folder rebuilds the feed).
