@@ -322,18 +322,14 @@ def esc(value) -> str:
 def render_card(c: dict, position: int, feed_repo: str) -> str:
     report = f"https://github.com/{feed_repo}/issues/new?" + urllib.parse.urlencode({
         "template": "report.yml", "title": f"Report: {c['repo']}", "canvas": c["repo"]})
-    listed = datetime.fromisoformat(c["first_listed"].replace("Z", "+00:00"))
     classes = "card" + (" mature" if c["mature"] else "") + (" more" if position >= PAGE_SIZE else "")
     reveal = ('<button class="reveal" type="button">Mature content<span>Show cover</span></button>'
               if c["mature"] else "")
-    description = f'<p class="desc">{esc(c["description"])}</p>' if c["description"] else ""
     return f"""<article class="{classes}">
-  <div class="cover"><a href="{esc(c['url'])}" rel="noopener ugc" tabindex="-1" aria-hidden="true"><img src="{esc(c['cover'])}" width="{COVER_SIZE[0]}" height="{COVER_SIZE[1]}" loading="lazy" alt=""></a>{reveal}</div>
+  <a class="cover" href="{esc(c['url'])}" rel="noopener ugc" tabindex="-1" aria-hidden="true"><img src="{esc(c['cover'])}" width="{COVER_SIZE[0]}" height="{COVER_SIZE[1]}" loading="lazy" alt=""></a>{reveal}
   <div class="meta">
     <h2><a href="{esc(c['url'])}" rel="noopener ugc">{esc(c['title'])}</a></h2>
-    {description}
-    <p class="by"><img src="https://avatars.githubusercontent.com/u/{int(c['account_id'])}?s=48" width="24" height="24" loading="lazy" alt=""><span>{esc(c['account'])}</span><time datetime="{esc(c['first_listed'])}">{listed.day} {listed.strftime('%b %Y')}</time>{'<span class="tag">Mature</span>' if c['mature'] else ''}</p>
-    <a class="report" href="{esc(report)}" rel="noopener">Report</a>
+    <p class="by"><span>{esc(c['account'])}</span>{'<span class="tag">Mature</span>' if c['mature'] else ''}<a class="report" href="{esc(report)}" rel="noopener">Report</a></p>
   </div>
 </article>"""
 
@@ -344,7 +340,7 @@ def render_atom(canvases: list[dict], base_url: str, now: str) -> str:
     parts = [
         '<?xml version="1.0" encoding="utf-8"?>',
         '<feed xmlns="http://www.w3.org/2005/Atom">',
-        "  <title>Inkternity feed</title>",
+        "  <title>Heavymeta feed</title>",
         f'  <link href="{esc(base_url)}/"/>',
         f'  <link rel="self" href="{esc(base_url)}/feed.xml"/>',
         f"  <id>{xml_escape(base_url)}/</id>",
